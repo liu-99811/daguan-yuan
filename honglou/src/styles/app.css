@@ -39,4 +39,23 @@
     @apply rounded-full border border-ink/20 bg-paper-light/70 px-3 py-1 text-xs
            tracking-[0.2em] text-ink-soft transition hover:border-seal/40 hover:bg-paper-light;
   }
+
+  /* 检索结果里的小标签：程本 / 回目 */
+  .chip {
+    @apply shrink-0 rounded px-1 py-[1px] text-[10px] leading-none tracking-[0.08em]
+           text-seal-dark;
+    background: rgba(168, 50, 42, 0.1);
+  }
+
+  /* 命中处高亮用 paper 底色压住，避免默认黄色与水墨调冲突 */
+  mark {
+    background: rgba(168, 50, 42, 0.16);
+    color: theme('colors.ink.DEFAULT');
+    border-radius: 2px;
+  }
+
+  /* 移动端 Safari 的橡皮筋滚动会带出整页位移 */
+  .overscroll-contain {
+    overscroll-behavior: contain;
+  }
 }

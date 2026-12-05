@@ -13,6 +13,8 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': ['warn', { argsIgnorePattern: '^_' }],
+      // 中文排版里全角空格（U+3000）是刻意的分隔符，JSX 文本里也不例外
+      'no-irregular-whitespace': 'off',
     },
   },
 )
