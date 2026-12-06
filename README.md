@@ -1,96 +1,86 @@
-# 大观园 · 水墨卧游
+# 红楼梦 · 第三回「林黛玉进贾府」— 网页视觉小说
 
-一座能走进去的《红楼梦》。纯静态，无后端、无数据库、不联网。
+133 句 AVG 式阅读页：每句预先烘焙成一整张画面（底图 + 立绘，说话者亮、其余暗、表情都已合进图里），
+网页只负责翻页，台词由 HTML 叠在底部宣纸对话框上。
 
-### 👉 网址：https://liu-99811.github.io/daguan-yuan/
+- 在线版：`pnpm dev` / `pnpm build`
+- 单文件版：`pnpm pack:single` → `dist/红楼梦第三回_视觉小说.html`（双击即看，不依赖服务器）
 
----
+## 目录
 
-## 这是什么
+```
+package.json / pnpm-lock.yaml / pnpm-workspace.yaml   工程与依赖
+index.html                                            入口
+vite.config.ts                                        Vite + React + Tailwind
+public/
+  assets/frames/                                      133 张逐句成品图（构建产物，可重新烘焙）
+  data/script.json                                    全文与分幕台词（由 tools/make_script.py 生成）
+  music/                                              发布用背景音乐 main/warm/first/night.wav
+music/                                                原始音频（A_主线 / B_温情 / C_初见 / D_夜深）
+src/
+  App.tsx                                             统一入口：加载剧本 → 舞台缩放 → 交给阅读器
+  views/ReaderView.tsx                                阅读器：canvas 画整句图 + 叠台词 + 翻页
+  data/types.ts                                       剧本类型
+  lib/script.ts                                       读 script.json 并拍平成句子列表
+  lib/bgm.ts                                          背景音乐：按幕切换、交叉淡化、循环、静音
+  lib/frames.ts                                       帧图地址表
+  lib/fitFont.ts                                      台词字号自适应
+  lib/useStageSize.ts                                 2047×1152 舞台等比缩放
+  index.css                                           Tailwind 入口 + 舞台/对话框样式
+tools/
+  make_script.py                                      剧本源 → public/data/script.json
+  bake.py                                             底图 + 立绘 → public/assets/frames
+  build_single.mjs                                    帧图与音频内联 → dist/单文件版（Node）
+  quiz/apply.mjs                                      把随堂小测注入单文件成品（Node）
+assets/                                              源素材（烘焙用，不打进前端包）
+  scenes/                                             舞台底图 2047×1152
+  sprites/                                            人物立绘透明底 PNG，含表情变体
+docs/editing-guide.md                                 改台词、改表情、改站位怎么下手
+（dist/ 构建产物，不入库）
+```
 
-把书里的大观园做成可以漫游的网页：
+## 开发
 
-- **园**：一张大观园平面图，十一个热点对应十一处院落；点进去是三层景深的院落，移动鼠标有前后。
-- **册**：太虚幻境判词十六页，一页一图一文；每页下面接「一诗三证」——判词、红楼梦曲、结局三证。
-- **检**：一百二十回全文检索，先查回目再查正文，异体字一并匹配，命中处可点开整回阅读。
-
-十一处院落：沁芳亭、潇湘馆、怡红院、蘅芜苑、秋爽斋、稻香村、栊翠庵、紫菱洲、暖香坞、藕香榭、省亲别墅。
-
----
-
-## 两种产物
-
-仓库里同时存在两套东西，互不影响：
-
-| 版本 | 怎么构建 | 产物 | 说明 |
-| --- | --- | --- | --- |
-| **新版本**（Vite + React，推荐） | `pnpm run build` | `dist/` | 工程化、可部署到任意子目录 |
-| 旧版单文件 | `python3 build.py` | 根目录 `index.html`（约 13 MB） | 免构建成品，双击即开、断网可用，保留作对照 |
-
----
-
-## 构建新版
-
-环境：Node.js ≥ 20、pnpm 9。仓库根目录已提交 `package.json` 与 `pnpm-lock.yaml`，`honglou/` 作为 pnpm workspace 的成员一并安装。
+本机环境怎么装、怎么调、出问题怎么查，见 **`BUILD.md`**。
 
 ```bash
-pnpm install --frozen-lockfile   # 按 lockfile 安装依赖（根目录）
-pnpm run build                   # 类型检查 + 打包
+pnpm install
+pnpm dev            # 本地预览
+pnpm build          # 构建到 dist/（Vite 产物，需静态服务器）
+pnpm pack:single    # 额外产出一个自包含单文件 HTML（帧图 + 背景音乐都内联）
+pnpm quiz           # 给单文件成品注入随堂小测
 ```
 
-**产物目录：`dist/`**
-
-```
-dist/
-├── index.html          入口
-├── assets/             JS、CSS 与 198 张插图（副本来自 honglou/public/assets）
-└── data/               全文原文 hlm_text.b64、回目 huimu.json
-```
-
-`vite.config.ts` 里 `base: './'`，产物里的引用全是相对路径，因此 **`dist/` 整个目录放到任何子目录下都能直接打开**，例如 `/daguan-yuan/`，无需改配置。
-
-其他命令：
+烘焙依赖 Python 3 + Pillow（单文件打包只需 Node）：
 
 ```bash
-pnpm run dev          # 本地开发，http://localhost:5173
-pnpm run typecheck    # 只做 TypeScript 检查
-pnpm run preview      # 预览已构建的 dist/
+pip install pillow
+pnpm script    # 改完剧本源后重新生成 script.json
+pnpm bake      # 重新烘焙 133 张帧图
 ```
 
----
+## 实现要点
 
-## 仓库结构
+1. **逐句烘焙，而不是运行时叠图**。早期用 CSS 实时叠底图与立绘，出现过背景裂图、换图空白几秒、
+   整屏发绿；改成每句输出一张成品图后，阅读器用 canvas 单层 `drawImage` 绘制，
+   一次绘制即原子完成，没有中间态可看。
+2. **情绪粘滞**。`tools/bake.py` 每幕维护 `emo_state`：人物一旦定了表情，本幕内所有镜头
+   （包括闭口当听者的镜头）都沿用，直到 `SCHED` 显式改口。这样不会出现「上一秒痛哭、下一秒微笑」。
+3. **立绘尺寸统一**。新表情统一走「抠图 → 裁 alpha bbox → 按头部宽度对齐原立绘」，
+   换表情不改变人物大小。
+4. **台词字号自适应**。`fitFont` 按 4% 步长缩字号，直到整句落在对话框内。
+5. **背景音乐按幕走**。`script.json` 每幕带 `m`（main / warm / first / night），
+   阅读器用两路音频交叉淡化换曲，单曲循环；右侧边缘一个小 ♪ 按钮控制静音。
+   首次播放由「轻触开始」的点击触发，避免浏览器自动播放拦截。
 
-```
-├── package.json         根：workspace 与构建脚本
-├── pnpm-lock.yaml       根：唯一 lockfile
-├── pnpm-workspace.yaml  声明 honglou/ 为 workspace 成员
-├── dist/                新版构建产物（不入库）
-├── honglou/             新版源码（Vite + React + TS + Tailwind）
-│   ├── public/assets/   198 张插图
-│   ├── public/data/     全文与回目
-│   └── src/
-│       ├── App.tsx      统一入口：园 / 册 / 检
-│       ├── views/       MapView、GardenView、PanciView、SearchView
-│       ├── data/        院落、人物、判词、内景、小游戏数据
-│       └── lib/         原文加载与检索
-├── src/                 旧版源码（app.js / knowledge.js / feedback.js）
-├── 人物图集/            人物立绘
-├── build.py             旧版单文件打包脚本
-├── index.html           旧版构建产物
-└── docs/                改动指南
-```
+## 台词与原著
 
----
+台词逐字取自《红楼梦》第三回；宝玉出场顺序（见贾母 → 回房见王夫人 → 换家常服 → 才见黛玉）、
+黛玉哭的缘由（摔玉）、袭人劝并要给她看玉，均按原著。长段人物穿戴描写已压缩，三春那段
+「三人皆是一样的妆饰」白描保留。
 
-## 浏览器里的记录
+## 已知取舍
 
-游览解锁、错题与反馈都只存在**当前浏览器的 localStorage**（`hlm_uv`、`hlm_wrong`、`hlm_tear`），不会上传到任何服务器。新旧两版共用同一组键名，换到新版不会丢掉已有的记录；清空浏览器数据等于重置。
-
----
-
-## 说明
-
-- 插图由 AI 生成，是水墨意象，**不是考据复原**
-- 原文底本为脂评汇校本（前八十回）与程本（后四十回），**与课本可能有个别字句差异**，引用前请对照纸质书
-- 改内容见 [docs/EDITING.md](docs/EDITING.md)（旧版）与 [honglou/README.md](honglou/README.md)（新版）
+- 只演黛玉这条主线，第三回开头贾雨村复职一条线未收。
+- 「婆子」「丫鬟」两句为补白，原著此处只通报「林姑娘到了」。
+- 配音未做：分角色音色、古白话多音字、单文件体积都会受影响，留待后续。

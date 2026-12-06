@@ -1,20 +1,21 @@
-# 依赖
+# 依赖与构建产物
 node_modules/
-.pnpm-store/
-
-# 构建产物
 dist/
-dist-single/
+dist-ssr/
 
-# 本地环境
-*.local
-.env
-.env.local
+# Python
+__pycache__/
+*.pyc
+.venv/
 
-# 系统 / 编辑器
+# 系统
 .DS_Store
-Thumbs.db
-.idea/
-.vscode/*
-!.vscode/extensions.json
-*.tsbuildinfo
+*.log
+*.zip
+
+# vscode
+.vscode
+
+
+# 单文件分发包（由 pnpm pack:single 生成）
+红楼梦第三回_视觉小说.html

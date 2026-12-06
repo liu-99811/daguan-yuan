@@ -1,19 +1,30 @@
 {
-  "name": "daguan-yuan",
-  "version": "2.0.0",
+  "name": "daguan-yuan2",
   "private": true,
-  "description": "大观园 · 水墨卧游 —— 一座能走进去的《红楼梦》",
+  "version": "0.1.0",
   "type": "module",
-  "packageManager": "pnpm@9.15.9",
-  "engines": {
-    "node": ">=20"
-  },
+  "packageManager": "pnpm@11.7.0",
+  "description": "红楼梦 · 第三回 林黛玉进贾府 —— 逐句烘焙的网页视觉小说",
   "scripts": {
-    "dev": "pnpm --filter honglou run dev",
-    "typecheck": "pnpm --filter honglou run typecheck",
-    "lint": "pnpm --filter honglou run lint",
-    "build": "pnpm run typecheck && pnpm --filter honglou exec vite build --outDir ../dist --emptyOutDir",
-    "build:single": "pnpm run typecheck && pnpm --filter honglou exec vite build --mode single --outDir ../dist-single --emptyOutDir",
-    "preview": "pnpm --filter honglou exec vite preview --outDir ../dist"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "bake": "python tools/bake.py",
+    "script": "python tools/make_script.py",
+    "pack:single": "node tools/build_single.mjs",
+    "quiz": "node tools/quiz/apply.mjs dist/红楼梦第三回_视觉小说.html"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.6.0",
+    "tailwindcss": "^4.1.11",
+    "typescript": "~5.8.3",
+    "vite": "^6.3.5"
   }
 }
